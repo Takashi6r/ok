@@ -23,7 +23,7 @@
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     html, body, body * {
-      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 28s-13-7.5-13-16A7 7 0 0 1 16 8a7 7 0 0 1 13 4c0 8.5-13 16-13 16z' fill='%23bd7184' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, auto !important;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 28s-13-7.5-13-16A7 7 0 0 1 16 8a7 7 0 0 1 13 4c0 8.5-13 16-13 16z' fill='%23bd7184' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, auto;
     }
     body {
       margin: 0;
@@ -286,45 +286,78 @@
         #faefed;
     }
     .gallery-inner { max-width: 1200px; margin: auto; }
-    .photos {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      align-items: center;
-    }
-    .photo {
-      position: relative;
+    .carousel { position: relative; max-width: 860px; margin: auto; }
+    .carousel-window {
       overflow: hidden;
-      padding: 12px 12px 40px;
-      background: white;
-      box-shadow: 0 16px 40px rgba(112,67,75,.14);
-      cursor: pointer;
-      transition: .55s cubic-bezier(.2,.8,.2,1);
+      border: 1px solid rgba(189,113,132,.18);
+      border-radius: 26px;
+      background: rgba(255,255,255,.62);
+      box-shadow: 0 22px 55px rgba(112,67,75,.13);
+      touch-action: pan-y;
     }
-    .photo:nth-child(1) { transform: rotate(-3deg); }
-    .photo:nth-child(2) { transform: translateY(-18px) rotate(2deg); }
-    .photo:nth-child(3) { transform: rotate(-1deg); }
-    .photo:hover {
-      z-index: 3;
-      transform: translateY(-12px) rotate(0) scale(1.04);
-      box-shadow: 0 28px 55px rgba(112,67,75,.22);
+    .photo-track {
+      display: flex;
+      transition: transform .7s cubic-bezier(.2,.75,.25,1);
+      will-change: transform;
     }
-    .photo img {
+    .photo-slide {
+      flex: 0 0 100%;
+      min-width: 0;
+      padding: 14px 14px 20px;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      cursor: zoom-in;
+    }
+    .photo-slide img {
       display: block;
       width: 100%;
-      height: 390px;
-      object-fit: cover;
-      filter: saturate(.92);
-      transition: .5s;
+      height: clamp(320px, 62vw, 680px);
+      object-fit: contain;
+      border-radius: 16px;
+      background: #f5e9e7;
     }
-    .photo:hover img { filter: saturate(1.05); transform: scale(1.025); }
-    .photo span {
+    .photo-slide span {
       display: block;
-      padding-top: 13px;
+      padding: 16px 8px 2px;
       color: #866b71;
       text-align: center;
-      font: italic 17px "Playfair Display", serif;
+      font: italic 19px "Playfair Display", serif;
     }
+    .carousel-arrow {
+      position: absolute;
+      z-index: 2;
+      top: 44%;
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid rgba(189,113,132,.22);
+      border-radius: 50%;
+      color: var(--rose-dark);
+      background: rgba(255,250,247,.94);
+      box-shadow: 0 8px 22px rgba(77,47,54,.16);
+      font-size: 25px;
+      transition: transform .25s, background .25s;
+      cursor: pointer;
+    }
+    .carousel-arrow:hover { transform: scale(1.08); background: white; }
+    .carousel-arrow.prev { left: 16px; }
+    .carousel-arrow.next { right: 16px; }
+    .carousel-tools { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 22px; }
+    .carousel-dots { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border: 0;
+      border-radius: 99px;
+      background: #d8b8bd;
+      transition: width .3s ease, background .3s ease;
+      cursor: pointer;
+    }
+    .carousel-dot[aria-current="true"] { width: 25px; background: var(--rose); }
+    .carousel-count { min-width: 38px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 
     .love-notes {
       max-width: none;
@@ -588,7 +621,25 @@
       max-height: 82vh;
       object-fit: contain;
       box-shadow: 0 22px 70px rgba(0,0,0,.45);
+      animation: zoom-in .35s ease both;
     }
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 50%;
+      color: white;
+      background: rgba(255,255,255,.12);
+      font-size: 30px;
+      transform: translateY(-50%);
+      cursor: pointer;
+    }
+    .lightbox-prev { left: 24px; }
+    .lightbox-next { right: 24px; }
     .close {
       position: absolute;
       top: 20px;
@@ -605,6 +656,7 @@
     @keyframes fall { to { transform: translateY(110vh) rotate(480deg); opacity: 0; } }
     @keyframes spark { to { transform: translateY(-45px) scale(.2) rotate(90deg); opacity: 0; } }
     @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes zoom-in { from { opacity: .6; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
     @keyframes love-pop {
       0% { opacity: 0; transform: translate(-50%, 8px) scale(.75); }
       15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
@@ -624,10 +676,21 @@
       .portrait-wrap { max-width: 330px; }
       .about-copy { text-align: center; }
       .memory-card { padding: 28px 22px; }
-      .photos, .note-grid { grid-template-columns: 1fr; }
-      .photos { max-width: 390px; margin: auto; gap: 34px; }
-      .photo:nth-child(n) { transform: rotate(0); }
-      .photo img { height: 390px; }
+      .carousel { margin: 0 10px; }
+      .photo-slide { padding: 9px 9px 15px; }
+      .photo-slide img { height: min(112vw, 520px); }
+      .carousel-arrow { top: 42%; width: 40px; height: 40px; }
+      .carousel-arrow.prev { left: 16px; }
+      .carousel-arrow.next { right: 16px; }
+      .carousel-tools { gap: 12px; }
+      .carousel-dots { gap: 6px; }
+      .carousel-dot { width: 6px; height: 6px; }
+      .carousel-dot[aria-current="true"] { width: 19px; }
+      .note-grid { grid-template-columns: 1fr; }
+      .lightbox { padding: 18px; }
+      .lightbox-nav { top: auto; bottom: 20px; width: 42px; height: 42px; }
+      .lightbox-prev { left: calc(50% - 54px); }
+      .lightbox-next { right: calc(50% - 54px); }
       .note-grid { max-width: 390px; }
       .proposal-card { padding: 36px 22px; }
       .proposal-letter { padding: 20px 4px; font-size: 18px; }
@@ -635,8 +698,18 @@
       .music-player { right: 12px; bottom: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-      .reveal { opacity: 1; transform: none; }
+      html { scroll-behavior: auto; }
+      .orbit, .petal, .footer-heart { animation: none !important; }
+      .petal { display: none; }
+      .reveal { transform: none; transition: opacity .35s ease; }
+      .reveal.show { transform: none; }
+      .photo-track { transition-duration: .35s; }
+      .pill, .portrait-wrap, .fact, .carousel-arrow, .carousel-dot, .note-inner, .music-play {
+        transition-duration: .25s;
+      }
+      .pill:hover, .portrait-wrap:hover, .fact:hover, .carousel-arrow:hover, .music-play:hover {
+        transform: none;
+      }
     }
   </style>
 </head>
@@ -668,7 +741,7 @@
     <section class="section about" id="about">
       <div class="portrait-wrap reveal">
         <div class="tape"></div>
-        <img src="assets/portrait-1.webp" alt="Portrait of Tanima">
+        <img src="assets/portrait-river.jpg" alt="Tanima by the riverside">
       </div>
       <div class="about-copy reveal">
         <div class="kicker">a small introduction</div>
@@ -703,20 +776,54 @@
         <div class="section-head reveal">
           <div class="kicker">little moments, kept</div>
           <h2>The photo corner</h2>
-          <div class="sub">Tap a memory to see it a little closer.</div>
+          <div class="sub">A little slideshow of bright days and favorite moments.</div>
         </div>
-        <div class="photos">
-          <div class="photo reveal" data-img="assets/portrait-1.webp">
-            <img src="assets/portrait-1.webp" alt="Soft sunshine portrait">
-            <span>soft sunshine ☼</span>
+        <div class="carousel reveal" id="photoCarousel" aria-label="Photo slideshow">
+          <button class="carousel-arrow prev" id="photoPrevious" type="button" aria-label="Previous photo">‹</button>
+          <div class="carousel-window" id="photoViewport" tabindex="0" role="region" aria-label="Photo slideshow. Use the left and right arrow keys to browse.">
+            <div class="photo-track" id="photoTrack">
+              <button class="photo-slide" type="button" data-img="assets/portrait-river.jpg" aria-label="Open riverside portrait">
+                <img src="assets/portrait-river.jpg" alt="Tanima leaning by the riverside" fetchpriority="high">
+                <span>By the river ☼</span>
+              </button>
+              <button class="photo-slide" type="button" data-img="assets/portrait-garden.jpg" aria-label="Open garden portrait">
+                <img src="assets/portrait-garden.jpg" alt="Tanima smiling in a leafy garden" loading="lazy">
+                <span>A quiet garden moment ♡</span>
+              </button>
+              <button class="photo-slide" type="button" data-img="assets/portrait-bougainvillea.jpg" aria-label="Open flower garden portrait">
+                <img src="assets/portrait-bougainvillea.jpg" alt="Tanima beneath bright bougainvillea flowers" loading="lazy">
+                <span>Under the flowers ✿</span>
+              </button>
+              <button class="photo-slide" type="button" data-img="assets/portrait-closeup.jpg" aria-label="Open close-up portrait">
+                <img src="assets/portrait-closeup.jpg" alt="A sunny close-up portrait of Tanima" loading="lazy">
+                <span>A little sunshine ☀</span>
+              </button>
+              <button class="photo-slide" type="button" data-img="assets/portrait-sunset-look.jpg" aria-label="Open sunset portrait">
+                <img src="assets/portrait-sunset-look.jpg" alt="Tanima in purple at sunset" loading="lazy">
+                <span>Chasing the last light ✨</span>
+              </button>
+              <button class="photo-slide" type="button" data-img="assets/portrait-sunset-smile.jpg" aria-label="Open sunset smile portrait">
+                <img src="assets/portrait-sunset-smile.jpg" alt="Tanima smiling beneath the evening sky" loading="lazy">
+                <span>Golden-hour kind of day ♡</span>
+              </button>
+              <button class="photo-slide" type="button" data-img="assets/portrait-canvas.jpg" aria-label="Open everyday smile portrait">
+                <img src="assets/portrait-canvas.jpg" alt="Tanima smiling in a cozy sweater" loading="lazy">
+                <span>Every day, a fresh canvas 🎨</span>
+              </button>
+              <button class="photo-slide" type="button" data-img="assets/portrait-staircase.jpg" aria-label="Open staircase portrait">
+                <img src="assets/portrait-staircase.jpg" alt="Tanima on a bright staircase" loading="lazy">
+                <span>A fresh start, a new journey 🌷</span>
+              </button>
+              <button class="photo-slide" type="button" data-img="assets/portrait-flowers.jpg" aria-label="Open bouquet portrait">
+                <img src="assets/portrait-flowers.jpg" alt="Tanima holding a bouquet of flowers" loading="lazy">
+                <span>Flowers for a lovely day 💐</span>
+              </button>
+            </div>
           </div>
-          <div class="photo reveal" data-img="assets/portrait-2.webp">
-            <img src="assets/portrait-2.webp" alt="Quiet moment portrait">
-            <span>a quiet moment ♡</span>
-          </div>
-          <div class="photo reveal" data-img="assets/portrait-3.webp">
-            <img src="assets/portrait-3.webp" alt="Lovely memory portrait">
-            <span>somewhere lovely ✿</span>
+          <button class="carousel-arrow next" id="photoNext" type="button" aria-label="Next photo">›</button>
+          <div class="carousel-tools">
+            <div class="carousel-dots" id="photoDots" role="group" aria-label="Choose a photo"></div>
+            <span class="carousel-count" id="photoCount" aria-live="polite">1 / 9</span>
           </div>
         </div>
       </div>
@@ -808,9 +915,11 @@
     <div class="music-status" id="songStatus" aria-live="polite">Ready when you are ♡</div>
   </aside>
 
-  <div class="lightbox" id="lightbox">
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
     <button class="close" aria-label="Close photo">×</button>
     <img id="lightbox-img" alt="Expanded portrait">
+    <button class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <button class="lightbox-nav lightbox-next" type="button" aria-label="Next photo">›</button>
   </div>
 
   <script>
@@ -846,20 +955,130 @@
     }
     typeText();
 
+    const carousel = document.getElementById("photoCarousel");
+    const photoViewport = document.getElementById("photoViewport");
+    const photoTrack = document.getElementById("photoTrack");
+    const photoSlides = Array.from(photoTrack.querySelectorAll(".photo-slide"));
+    const photoDots = document.getElementById("photoDots");
+    const photoCount = document.getElementById("photoCount");
+    let activePhoto = 0;
+
+    const dots = photoSlides.map((slide, index) => {
+      const dot = document.createElement("button");
+      dot.className = "carousel-dot";
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Show photo " + (index + 1) + ": " + slide.querySelector("span").textContent);
+      dot.addEventListener("click", () => showPhoto(index));
+      photoDots.appendChild(dot);
+      return dot;
+    });
+
+    function showPhoto(index) {
+      activePhoto = (index + photoSlides.length) % photoSlides.length;
+      photoTrack.style.transform = "translateX(-" + (activePhoto * 100) + "%)";
+      photoSlides.forEach((slide, slideIndex) => {
+        const isActive = slideIndex === activePhoto;
+        slide.setAttribute("aria-hidden", String(!isActive));
+        slide.tabIndex = isActive ? 0 : -1;
+        dots[slideIndex].setAttribute("aria-current", String(isActive));
+      });
+      photoCount.textContent = (activePhoto + 1) + " / " + photoSlides.length;
+    }
+
+    document.getElementById("photoPrevious").addEventListener("click", () => showPhoto(activePhoto - 1));
+    document.getElementById("photoNext").addEventListener("click", () => showPhoto(activePhoto + 1));
+    photoViewport.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        showPhoto(activePhoto - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        showPhoto(activePhoto + 1);
+      }
+    });
+
+    let swipeStart = null;
+    let suppressPhotoClickUntil = 0;
+    photoViewport.addEventListener("pointerdown", event => {
+      swipeStart = event.clientX;
+    });
+    photoViewport.addEventListener("pointerup", event => {
+      if (swipeStart === null) return;
+      const distance = event.clientX - swipeStart;
+      swipeStart = null;
+      if (Math.abs(distance) > 45) {
+        suppressPhotoClickUntil = Date.now() + 500;
+        showPhoto(activePhoto + (distance < 0 ? 1 : -1));
+      }
+    });
+    photoViewport.addEventListener("pointercancel", () => { swipeStart = null; });
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let autoplayTimer;
+    function pauseAutoplay() {
+      window.clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+    function resumeAutoplay() {
+      pauseAutoplay();
+      if (reducedMotion.matches || document.hidden || document.getElementById("lightbox").classList.contains("open") || carousel.matches(":hover") || carousel.contains(document.activeElement)) return;
+      autoplayTimer = window.setInterval(() => showPhoto(activePhoto + 1), 6500);
+    }
+    carousel.addEventListener("mouseenter", pauseAutoplay);
+    carousel.addEventListener("mouseleave", resumeAutoplay);
+    carousel.addEventListener("focusin", pauseAutoplay);
+    carousel.addEventListener("focusout", event => {
+      if (!carousel.contains(event.relatedTarget)) resumeAutoplay();
+    });
+    document.addEventListener("visibilitychange", resumeAutoplay);
+    reducedMotion.addEventListener("change", resumeAutoplay);
+    showPhoto(0);
+    resumeAutoplay();
+
     const lightbox = document.getElementById("lightbox");
     const lightboxImage = document.getElementById("lightbox-img");
-    document.querySelectorAll(".photo").forEach(card => {
-      card.addEventListener("click", () => {
-        lightboxImage.src = card.dataset.img;
-        lightbox.classList.add("open");
-      });
-    });
-    document.querySelector(".close").addEventListener("click", () => lightbox.classList.remove("open"));
+    let lightboxPhoto = 0;
+    let returnFocus = null;
+
+    function showLightboxPhoto(index) {
+      lightboxPhoto = (index + photoSlides.length) % photoSlides.length;
+      const image = photoSlides[lightboxPhoto].querySelector("img");
+      lightboxImage.src = photoSlides[lightboxPhoto].dataset.img;
+      lightboxImage.alt = image.alt;
+    }
+    function openLightbox(index) {
+      pauseAutoplay();
+      returnFocus = document.activeElement;
+      showLightboxPhoto(index);
+      lightbox.classList.add("open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.querySelector(".close").focus();
+    }
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightbox.setAttribute("aria-hidden", "true");
+      if (returnFocus && typeof returnFocus.focus === "function") returnFocus.focus();
+      resumeAutoplay();
+    }
+
+    photoSlides.forEach((slide, index) => slide.addEventListener("click", event => {
+      if (Date.now() < suppressPhotoClickUntil) {
+        event.preventDefault();
+        return;
+      }
+      openLightbox(index);
+    }));
+    document.querySelector(".close").addEventListener("click", closeLightbox);
+    document.querySelector(".lightbox-prev").addEventListener("click", () => showLightboxPhoto(lightboxPhoto - 1));
+    document.querySelector(".lightbox-next").addEventListener("click", () => showLightboxPhoto(lightboxPhoto + 1));
     lightbox.addEventListener("click", event => {
-      if (event.target === lightbox) lightbox.classList.remove("open");
+      if (event.target === lightbox) closeLightbox();
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") lightbox.classList.remove("open");
+      if (!lightbox.classList.contains("open")) return;
+      if (event.key === "Escape") closeLightbox();
+      else if (event.key === "ArrowLeft") showLightboxPhoto(lightboxPhoto - 1);
+      else if (event.key === "ArrowRight") showLightboxPhoto(lightboxPhoto + 1);
     });
 
     document.querySelectorAll(".note-card").forEach(card => {
@@ -1019,6 +1238,7 @@
       "You deserve all the good things"
     ];
     document.addEventListener("click", event => {
+      if (event.target.closest("button, a, input, .photo-slide")) return;
       const popup = document.createElement("span");
       popup.className = "love-popup";
       popup.setAttribute("aria-hidden", "true");
